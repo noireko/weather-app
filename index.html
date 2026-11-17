@@ -1,23 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Weather App</title>
-    <link href="css/style.css" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f7fc" />
+  <meta name="description" content="Pronóstico del tiempo en tiempo real, por horas y para los próximos días, usando la API de Visual Crossing." />
+  <title>Clima — Tu pronóstico, más claro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/js.js" defer></script>
 </head>
-
 <body>
-    <div id="contenedor-general">
-        <div id="pais">
-            <div id="pais-contenedor">
-                <input id="ubicacion" type="text" placeholder="Ingrese su país">
-                <button id="boton" type="submit">Enviar</button>
-            </div>
-        </div>
-    </div>
-    <script src="js/js.js">
-    </script>
-</body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Clima, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="11" fill="#FFBC6B"/><path d="M6 26c3-5 9-7 15-5 3-7 15-5 15 3 0 4-3 7-8 7H12c-5 0-7-2-6-5Z" fill="#fff" stroke="#253778" stroke-width="2.3" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name">CLIMA<span class="brand-dot">.</span></span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-note">El tiempo, a tu manera</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="live-chip"><span class="live-dot"></span> DATOS EN VIVO</span>
+        <button class="icon-button theme-button" id="theme-toggle" type="button" aria-label="Activar tema oscuro" title="Cambiar tema">
+          <svg viewBox="0 0 24 24" class="theme-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.1A8.5 8.5 0 0 1 10.9 3.5 8.5 8.5 0 1 0 20.5 13.1Z"/></svg>
+        </button>
+      </div>
+    </header>
 
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> TU PRONÓSTICO DIARIO</p>
+          <h1 id="page-title">Un día más claro <span class="heading-spark">✳</span></h1>
+          <p class="intro-description">Todo lo que necesitás saber del clima, en un solo lugar.</p>
+        </div>
+        <div class="intro-date" id="intro-date">—</div>
+      </section>
+
+      <section class="search-section" aria-label="Buscar una ubicación">
+        <form id="search-form" class="search-form" autocomplete="off">
+          <label class="sr-only" for="ubicacion">Ciudad o ubicación</label>
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.7" cy="10.7" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <input id="ubicacion" type="search" placeholder="Buscá una ciudad, por ejemplo: Buenos Aires" aria-describedby="search-hint" maxlength="120" required />
+          <button id="boton" type="submit" class="search-submit"><span>Buscar clima</span><span aria-hidden="true">↗</span></button>
+        </form>
+        <button id="geo-button" class="location-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-5.4 7-12a7 7 0 1 0-14 0c0 6.6 7 12 7 12Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          <span>Mi ubicación</span>
+        </button>
+        <p id="search-hint" class="sr-only">Escribí el nombre de una ciudad y presioná Enter para consultar Visual Crossing.</p>
+      </section>
+
+      <div class="recent-searches" id="recent-searches" hidden aria-label="Búsquedas recientes"></div>
+      <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+
+      <div id="app-content" class="app-content" aria-busy="true">
+        <section class="location-heading" aria-live="polite">
+          <div class="location-heading-main">
+            <span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <div>
+              <div class="location-eyebrow">EL CLIMA EN</div>
+              <h2 id="city-name">Buenos Aires</h2>
+            </div>
+          </div>
+          <div class="location-actions">
+            <span class="updated-label" id="updated-at">Cargando pronóstico...</span>
+            <button class="refresh-button" id="refresh-button" type="button" aria-label="Actualizar pronóstico" title="Actualizar datos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7.5 7.5 0 0 1 12.7-2.2L20 12M4 12l1.7 5.2A7.5 7.5 0 0 0 18.4 15"/></svg>
+            </button>
+            <div class="segmented-control" id="unit-switch" role="group" aria-label="Unidad de temperatura">
+              <button type="button" data-unit="C" class="unit-button active" aria-pressed="true">°C</button>
+              <button type="button" data-unit="F" class="unit-button" aria-pressed="false">°F</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="overview-grid" aria-label="Clima actual">
+          <article class="hero-card" id="hero-card">
+            <div class="hero-halo halo-one"></div><div class="hero-halo halo-two"></div>
+            <div class="hero-upper">
+              <div class="hero-info">
+                <div class="hero-badge"><span class="white-dot"></span> AHORA MISMO</div>
+                <div class="hero-temperature" id="main-temp">--<span class="degree">°</span></div>
+                <h3 class="hero-condition" id="main-condition">Consultando el clima...</h3>
+                <p class="hero-summary" id="hero-summary">Pronóstico actualizado para tu ciudad.</p>
+              </div>
+              <div class="hero-illustration" id="hero-illustration" aria-hidden="true"></div>
+            </div>
+            <div class="hero-bottom">
+              <div class="hero-stat"><span class="hero-stat-label">SENSACIÓN TÉRMICA</span><strong id="feels-like">—</strong></div>
+              <div class="hero-stat"><span class="hero-stat-label">MÁX. / MÍN.</span><strong id="today-range">—</strong></div>
+              <div class="hero-stat"><span class="hero-stat-label">VIENTO</span><strong id="hero-wind">—</strong></div>
+            </div>
+          </article>
+
+          <div class="side-summary">
+            <article class="sun-card surface-card">
+              <div class="card-head"><span>RECORRIDO DEL SOL</span><span class="card-glyph sun-glyph" aria-hidden="true">✺</span></div>
+              <div class="sun-curve" aria-hidden="true"><svg viewBox="0 0 340 108" preserveAspectRatio="none"><path class="sun-curve-track" d="M12 95 Q170 -85 328 95" fill="none" stroke-width="2" stroke-dasharray="5 6"/><path id="sun-progress-path" class="sun-curve-fill" d="M12 95 Q170 -85 328 95" fill="none" stroke-width="3" pathLength="100" stroke-dasharray="0 100"/></svg><span id="sun-curve-dot" class="sun-dot"></span><div class="horizon-line"></div></div>
+              <div class="sun-times"><div><span>AMANECER</span><strong id="sunrise">--:--</strong></div><div class="sunset-time"><span>ATARDECER</span><strong id="sunset">--:--</strong></div></div>
+            </article>
+            <article class="rain-card surface-card">
+              <div class="card-head"><span>PROBABILIDAD DE LLUVIA</span><span class="card-glyph rain-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2C9 7 5.5 11 5.5 15a6.5 6.5 0 0 0 13 0C18.5 11 15 7 12 2Z"/></svg></span></div>
+              <div class="rain-middle"><strong id="rain-probability">—%</strong><span id="rain-description">Durante el día de hoy</span></div>
+              <div class="rain-track"><span id="rain-progress"></span></div>
+              <span class="rain-footnote" id="rain-footnote">Según el pronóstico diario</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="forecast-section" aria-labelledby="hourly-title">
+          <div class="section-heading"><div><p class="section-overline">LO QUE VIENE</p><h2 id="hourly-title">Las próximas horas<span class="section-accent">.</span></h2></div><span class="section-aside">Pronóstico por hora <span aria-hidden="true">↗</span></span></div>
+          <div class="hourly-card surface-card"><div id="hourly-list" class="hourly-list" aria-label="Pronóstico de las próximas 12 horas"><div class="loading-text">Cargando horas...</div></div></div>
+        </section>
+
+        <section class="details-grid" aria-label="Detalles del pronóstico">
+          <div class="weekly-panel surface-card">
+            <div class="panel-heading"><div><p class="section-overline">MIRÁ MÁS ADELANTE</p><h2>Próximos 7 días<span class="section-accent">.</span></h2></div><span class="panel-label">PRONÓSTICO</span></div>
+            <div id="weekly-list" class="weekly-list"><div class="loading-text">Cargando pronóstico...</div></div>
+            <div id="selected-day" class="selected-day" hidden aria-live="polite"></div>
+          </div>
+          <div class="metrics-panel">
+            <div class="panel-heading metrics-heading"><div><p class="section-overline">MÁS DETALLES</p><h2>En este momento<span class="section-accent">.</span></h2></div></div>
+            <div class="metric-grid" id="metric-grid"><div class="loading-text">Cargando datos...</div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer"><span>CLIMA<span class="brand-dot">.</span> — Un pronóstico para cada plan.</span><span>Datos meteorológicos de <a href="https://www.visualcrossing.com/" target="_blank" rel="noopener noreferrer">Visual Crossing</a> <span aria-hidden="true">↗</span></span></footer>
+  </div>
+</body>
 </html>
