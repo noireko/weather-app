@@ -1,4 +1,4 @@
-# CLIMA. — Aplicación del tiempo
+# CLIMA - Aplicación del tiempo
 
 Rediseño y ampliación de la app original, desarrollado únicamente con **HTML, CSS y JavaScript puro**. Mantiene la misma API del proyecto original: **Visual Crossing Weather API**.
 
